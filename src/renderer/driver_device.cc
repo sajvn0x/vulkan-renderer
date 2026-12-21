@@ -761,6 +761,15 @@ uint64_t RDD::buffer_get_device_address(BufferID p_buffer) {
     return vkGetBufferDeviceAddress(vk_device, &address_info);
 }
 
+void RDD::command_buffer_copy(CommandBufferID p_cmd_buffer, BufferID p_src_buf, BufferID p_dst_buf, VkBufferCopy& p_buf_copy) {
+    CommandBuffer* cmd_buffer = (CommandBuffer*)p_cmd_buffer.id;
+    Buffer* src_buffer = (Buffer*)p_src_buf.id;
+    Buffer* dst_buffer = (Buffer*)p_dst_buf.id;
+
+    vkCmdCopyBuffer(cmd_buffer->vk_command_buffer, src_buffer->vk_buffer, dst_buffer->vk_buffer, 1, &p_buf_copy);
+}
+
+
 /* texture */
 VkSampleCountFlagBits RDD::_ensure_supported_sample_count(
     VkSampleCountFlagBits p_requested_sample_count) {

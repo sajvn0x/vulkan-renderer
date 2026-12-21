@@ -44,6 +44,9 @@ Error Renderer::initialize(GLFWwindow* window) {
         cmd_buffers[i] = driver_device->command_buffer_create(primary_command_pool);
     }
 
+    // staging buffer
+    staging_buffer = driver_device->buffer_create(10 * 1024 * 1024, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, RenderingDeviceDriver::MEMORY_ALLOCATION_TYPE_GPU_MAPPABLE);
+
     // command queue
     command_queue = driver_device->command_queue_create(0, swapchain_image_count);
 
@@ -73,6 +76,8 @@ void Renderer::begin_frame() {
         .offset = {.x = 0, .y = 0},
         .extent = {.width = 1920, .height = 1011},
     };
+    default_pipeline->prepare(cmd_buffer, staging_buffer);
+
     driver_device->command_begin_render_pass(
         cmd_buffer, swapchain_info->vk_render_pass, swapchain_info->framebuffers[image_index],
         VK_COMMAND_BUFFER_LEVEL_PRIMARY, render_area, clear_values);

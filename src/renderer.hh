@@ -24,6 +24,9 @@ class Renderer {
 
     Vector<FenceID> fences;
 
+    // staging buffer
+    BufferID staging_buffer;
+
     // pipeline
     DefaultGraphicsPipeline* default_pipeline = nullptr;
     SquaresBGPipeline* squares_bg_pipeline = nullptr;

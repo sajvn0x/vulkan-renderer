@@ -1,7 +1,5 @@
 #include "default.hh"
 
-#include "vulkan/vulkan_core.h"
-
 DefaultGraphicsPipeline::DefaultGraphicsPipeline(RenderingDeviceDriver* p_device_driver,
                                                  VkRenderPass p_render_pass) {
     device_driver = p_device_driver;
@@ -57,23 +55,39 @@ DefaultGraphicsPipeline::DefaultGraphicsPipeline(RenderingDeviceDriver* p_device
         color_blend, {0}, dynamic_states, p_render_pass, 0);
 
     vertex_buffer =
-        device_driver->buffer_create(sizeof(vertices), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-                                     RenderingDeviceDriver::MEMORY_ALLOCATION_TYPE_GPU_MAPPABLE);
+        device_driver->buffer_create(sizeof(vertices), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                                     RenderingDeviceDriver::MEMORY_ALLOCATION_TYPE_GPU);
     index_buffer =
-        device_driver->buffer_create(sizeof(indices), VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-                                     RenderingDeviceDriver::MEMORY_ALLOCATION_TYPE_GPU_MAPPABLE);
-
-    uint8_t* vertex_data = device_driver->buffer_map(vertex_buffer);
-    memcpy(vertex_data, vertices.data(), sizeof(vertices));
-
-    uint8_t* index_data = device_driver->buffer_map(index_buffer);
-    memcpy(index_data, indices.data(), sizeof(indices));
-
-    device_driver->buffer_unmap(vertex_buffer);
-    device_driver->buffer_unmap(index_buffer);
+        device_driver->buffer_create(sizeof(indices), VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                                     RenderingDeviceDriver::MEMORY_ALLOCATION_TYPE_GPU);
 }
 
 DefaultGraphicsPipeline::~DefaultGraphicsPipeline() { device_driver = nullptr; }
+
+void DefaultGraphicsPipeline::prepare(CommandBufferID p_cmd_buffer, BufferID p_staging_buffer) {
+    int vertex_size = vertices.size() * sizeof(Vertex);
+    uint8_t* mapped = device_driver->buffer_map(p_staging_buffer);
+    memcpy(mapped, vertices.data(), vertex_size);
+
+    VkBufferCopy vertex_buffer_copy = {};
+    vertex_buffer_copy.srcOffset = 0;
+    vertex_buffer_copy.dstOffset = 0;
+    vertex_buffer_copy.size = vertex_size;
+
+    device_driver->command_buffer_copy(p_cmd_buffer, p_staging_buffer, vertex_buffer, vertex_buffer_copy);
+
+    int index_size = indices.size() * sizeof(uint32_t);
+    memcpy(mapped + vertex_size, indices.data(), index_size);
+
+    VkBufferCopy index_buffer_copy = {};
+    index_buffer_copy.srcOffset = vertex_size;
+    index_buffer_copy.dstOffset = 0;
+    index_buffer_copy.size = index_size;
+    
+    device_driver->command_buffer_copy(p_cmd_buffer, p_staging_buffer, index_buffer, index_buffer_copy);
+
+    device_driver->buffer_unmap(p_staging_buffer);
+}
 
 void DefaultGraphicsPipeline::draw(CommandBufferID p_cmd_buffer) {
     device_driver->command_bind_render_pipeline(p_cmd_buffer, pipeline);

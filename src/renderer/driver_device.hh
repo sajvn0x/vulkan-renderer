@@ -121,6 +121,7 @@ public:
     uint8_t *buffer_map(BufferID p_buffer);
     void buffer_unmap(BufferID p_buffer);
     uint64_t buffer_get_device_address(BufferID p_buffer);
+    void command_buffer_copy(CommandBufferID p_cmd_buffer, BufferID p_src_buf, BufferID p_dst_buf, VkBufferCopy& p_buf_copy);
 
     /* texture */
 private:

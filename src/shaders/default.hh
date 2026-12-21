@@ -41,4 +41,5 @@ public:
     ~DefaultGraphicsPipeline();
 
     void draw(CommandBufferID p_cmd_buffer);
+    void prepare(CommandBufferID p_cmd_buffer, BufferID p_staging_buffer);
 };
