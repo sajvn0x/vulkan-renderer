@@ -555,6 +555,26 @@ void RDD::semaphore_free(SemaphoreID p_semaphore) {
     vkDestroySemaphore(vk_device, semaphore->vk_semaphore, nullptr);
 }
 
+/* event */
+EventID RDD::event_create() {
+    VkEventCreateInfo event_create_info = {};
+    event_create_info.sType = VK_STRUCTURE_TYPE_EVENT_CREATE_INFO;
+
+    VkEvent vk_event = VK_NULL_HANDLE;
+    VkResult err = vkCreateEvent(vk_device, &event_create_info, nullptr, &vk_event);
+    ERR_FAIL_COND_V_MSG(err != VK_SUCCESS, EventID(), "Couldn't create Vulkan event object");
+
+    Event *event = memnew(Event);
+    event->vk_event = vk_event;
+
+    return EventID(event);
+}
+
+void RDD::event_destroy(EventID p_event) {
+    Event *event = (Event *)p_event.id;
+    vkDestroyEvent(vk_device, event->vk_event, nullptr);
+}
+
 void RDD::command_pipeline_barrier(CommandBufferID p_cmd_buffer, VkMemoryBarrier2 &p_memory_barrier,
                                    Vector<VkBufferMemoryBarrier2> &p_buffer_barriers,
                                    Vector<VkImageMemoryBarrier2> &p_image_barriers) {
@@ -776,7 +796,7 @@ TextureID RDD::texture_create(const TextureFormat &p_format, const TextureView &
     create_info.arrayLayers = p_format.array_layers;
 
     create_info.samples = p_format.samples;
-    create_info.tiling = VK_IMAGE_TILING_LINEAR;
+    create_info.tiling = VK_IMAGE_TILING_OPTIMAL;
     create_info.usage = p_format.usage_bits;
 
     create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -2127,17 +2147,11 @@ void RDD::command_render_set_line_width(CommandBufferID p_cmd_buffer, float p_wi
 }
 
 /* compute */
-PipelineID RDD::compute_pipeline_create(const char *p_program_name) {
-    ShaderProgram p_program = ShaderProgram();
-    p_program.load_shader_program(p_program_name, vk_device);
-    ERR_FAIL_COND_V_MSG(
-        !p_program.has_compute_shader || p_program.pipeline_type != PIPELINE_TYPE_COMPUTE,
-        PipelineID(), "Failed to create shader program for compute pipeline");
-
+PipelineID RDD::compute_pipeline_create(Ref<ShaderProgram> p_program) {
     VkComputePipelineCreateInfo pipeline_create_info = {};
     pipeline_create_info.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-    pipeline_create_info.stage = p_program.vk_pipeline_stages[0];
-    pipeline_create_info.layout = p_program.vk_pipeline_layout;
+    pipeline_create_info.stage = p_program->vk_pipeline_stages[0];
+    pipeline_create_info.layout = p_program->vk_pipeline_layout;
 
     VkPipeline vk_pipeline = VK_NULL_HANDLE;
 
@@ -2160,7 +2174,9 @@ void RDD::command_bind_compute_pipeline(CommandBufferID p_cmd_buffer, PipelineID
 }
 
 void RDD::command_bind_compute_uniform_sets(CommandBufferID p_cmd_buffer,
-                                            Vector<UniformSet> p_uniform_sets) {}
+                                            Vector<UniformSet> p_uniform_sets) {
+    // bind compute uniform sets
+}
 
 void RDD::command_compute_dispatch(CommandBufferID p_cmd_buffer, uint32_t p_x_groups,
                                    uint32_t p_y_groups, uint32_t p_z_groups) {

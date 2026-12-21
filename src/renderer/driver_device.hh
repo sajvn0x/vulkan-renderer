@@ -89,6 +89,10 @@ public:
     SemaphoreID semaphore_create();
     void semaphore_free(SemaphoreID p_semaphore);
 
+    // event
+    EventID event_create();
+    void event_destroy(EventID p_event);
+
     // pipeline barrier
     void command_pipeline_barrier(CommandBufferID p_cmd_buffer, VkMemoryBarrier2 &p_memory_barrier,
                                   Vector<VkBufferMemoryBarrier2> &p_buffer_barriers,
@@ -212,7 +216,6 @@ public:
                                       Vector<VkDynamicState> p_dynamic_state,
                                       VkRenderPass p_render_pass, uint32_t p_render_subpass);
 
-    /* commands */
     void command_begin_render_pass(CommandBufferID p_cmd_buffer, VkRenderPass p_render_pass,
                                    FramebufferID p_framebuffer, VkCommandBufferLevel p_cmd_level,
                                    const VkRect2D &p_rect, Vector<VkClearValue> p_clear_values);
@@ -251,7 +254,7 @@ public:
     void command_render_set_line_width(CommandBufferID p_cmd_buffer, float p_width);
 
     /* compute pipeline */
-    PipelineID compute_pipeline_create(const char *p_program_name);
+    PipelineID compute_pipeline_create(Ref<ShaderProgram> p_program);
 
     void command_bind_compute_pipeline(CommandBufferID p_cmd_buffer, PipelineID p_pipeline);
     void command_bind_compute_uniform_sets(CommandBufferID p_cmd_buffer,

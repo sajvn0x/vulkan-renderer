@@ -60,14 +60,14 @@ void SquaresBGPipeline::draw(CommandBufferID p_cmd_buffer) {
     Vector<VkRect2D> viewports;
     viewports.clear();
     viewports.resize(1);
-    viewports[0].extent = {.width = 1920, .height = 1080};
-    viewports[0].offset = {.x = 0, .y = 0};
+    viewports[0].extent = {.width = 1920/2, .height = 1080};
+    viewports[0].offset = {.x = 1920, .y = 1080/2};
 
     Vector<VkRect2D> scissors;
     scissors.clear();
     scissors.resize(1);
     scissors[0].extent = {.width = 1920, .height = 1080};
-    scissors[0].offset = {.x = 0, .y = 0};
+    scissors[0].offset = {.x = 1920/2, .y = 0};
 
     device_driver->command_bind_render_uniform_sets(p_cmd_buffer, uniforms, shader_program, 0, 1);
 

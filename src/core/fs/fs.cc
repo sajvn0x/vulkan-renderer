@@ -26,7 +26,8 @@ SpirvFileResult FileSystem::read_spirv_file(const Path& path) {
 
     size_t size = file.tellg();
     if (size % 4 != 0) {
-        return {false, {}, "Invalid SPIR-V file size (not aligned to 4 bytes): " + path.string(), 0};
+        return {
+            false, {}, "Invalid SPIR-V file size (not aligned to 4 bytes): " + path.string(), 0};
     }
 
     Vector<uint32_t> buffer(size / 4);

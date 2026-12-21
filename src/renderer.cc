@@ -49,7 +49,7 @@ Error Renderer::initialize(GLFWwindow* window) {
 
     default_pipeline = new DefaultGraphicsPipeline(driver_device, swapchain_info->vk_render_pass);
 
-    squares_bg_pipeline = new SquaresBGPipeline(driver_device, swapchain_info->vk_render_pass);
+    // squares_bg_pipeline = new SquaresBGPipeline(driver_device, swapchain_info->vk_render_pass);
 
     return OK;
 }
@@ -77,11 +77,17 @@ void Renderer::begin_frame() {
         cmd_buffer, swapchain_info->vk_render_pass, swapchain_info->framebuffers[image_index],
         VK_COMMAND_BUFFER_LEVEL_PRIMARY, render_area, clear_values);
 
-    SquaresBGPipeline::SceneData scene_data = {.resolution = {1280.0f, 720.0f},
-                                               .time = (float)glfwGetTime()};
+    // SquaresBGPipeline::SceneData scene_data = {.resolution = {1280.0f, 720.0f},
+    //                                            .time = (float)glfwGetTime()};
 
-    squares_bg_pipeline->update_scene_data(scene_data);
-    squares_bg_pipeline->draw(cmd_buffer);
+    // SpiralPipeline::SceneData scene_data_spiral = {.resolution = {1280.0f, 720.0f},
+    //                                            .time = (float)glfwGetTime()};
+
+    // spiral_pipeline->update_scene_data(scene_data_spiral);
+    // spiral_pipeline->draw(cmd_buffer);
+
+    // squares_bg_pipeline->update_scene_data(scene_data);
+    // squares_bg_pipeline->draw(cmd_buffer);
     default_pipeline->draw(cmd_buffer);
 
     driver_device->command_end_render_pass(cmd_buffer);

@@ -53,6 +53,7 @@ DEFINE_ID(Framebuffer);
 DEFINE_ID(Swapchain);
 DEFINE_ID(Semaphore);
 DEFINE_ID(Fence);
+DEFINE_ID(Event);
 DEFINE_ID(CommandQueue);
 
 /* driver context */
@@ -171,6 +172,10 @@ struct Fence {
     VkFence vk_fence = VK_NULL_HANDLE;
 };
 
+struct Event {
+    VkEvent vk_event = VK_NULL_HANDLE;
+};
+
 /* semaphore */
 struct Semaphore {
     VkSemaphore vk_semaphore = VK_NULL_HANDLE;
@@ -211,7 +216,7 @@ struct TextureFormat {
     uint32_t mipmaps = 1;
     VkImageType texture_type = VK_IMAGE_TYPE_2D;
     VkSampleCountFlagBits samples = VK_SAMPLE_COUNT_1_BIT;
-    uint32_t usage_bits = 0;
+    VkImageUsageFlagBits usage_bits = VK_IMAGE_USAGE_FLAG_BITS_MAX_ENUM;
     bool is_resolve_buffer = false;
     bool is_discardable = false;
     bool is_subsampled = false;

@@ -1,9 +1,11 @@
 #pragma once
 
-#include "renderer/driver_device.hh"
 #include <array>
 
+#include "renderer/driver_device.hh"
+
 class DefaultGraphicsPipeline {
+public:
     struct Vertex {
         glm::vec3 position;
         glm::vec3 normal;
@@ -15,6 +17,7 @@ class DefaultGraphicsPipeline {
     static_assert(offsetof(Vertex, uv) == 24);
     static_assert(sizeof(Vertex) == 32);
 
+private:
     const std::array<Vertex, 3> vertices = {{
         {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}},
         {{0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}},
