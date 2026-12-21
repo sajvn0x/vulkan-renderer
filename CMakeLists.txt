@@ -47,6 +47,7 @@ set(SOURCES
 	src/shaders/squares_bg.cc
 
 	src/renderer/vma.cc
+	src/stb.cc
 )
 
 add_compile_options(-g)
@@ -56,6 +57,7 @@ add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     src
+	library/stb
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
