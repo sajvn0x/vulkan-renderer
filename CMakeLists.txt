@@ -45,6 +45,7 @@ set(SOURCES
 	src/renderer/shader_container.cc
 	src/shaders/default.cc
 	src/shaders/squares_bg.cc
+	src/shaders/spiral.cc
 
 	src/renderer/vma.cc
 	src/stb.cc
